@@ -44,7 +44,7 @@ R_true_phi = get_rate_true(phi_grid)
 t_grid = np.arange(0, T_obs, dt)
 R_true_t = get_rate_true(get_phase(t_grid))
 
-'''fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9, 6))
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9, 6))
 
 ax1.plot(phi_grid, R_true_phi, color='navy')
 ax1.set_title("Эталонный профиль пульсара Краба по фазе")
@@ -60,7 +60,8 @@ ax2.set_ylabel("Темп счета, отсч/с")
 ax2.grid(True, alpha=0.3)
 
 plt.tight_layout()
-plt.show()'''
+plt.savefig("ideal_plt.png", dpi=300, bbox_inches="tight")
+plt.show()
 
 
 
@@ -78,7 +79,7 @@ R_fourier_5 = synthesis_fourier(C, freqs, M=5, n_samples=N)
 R_fourier_30 = synthesis_fourier(C, freqs, M=30, n_samples=N)
 
 
-'''fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 7))
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 7))
 
 freq_mask = freqs <= 1000
 ax1.plot(freqs[freq_mask], amp[freq_mask], color='darkblue', linewidth=1.2)
@@ -102,7 +103,8 @@ ax2.legend(loc="upper right")
 ax2.grid(True, alpha=0.3)
 
 plt.tight_layout()
-plt.show()'''
+plt.savefig("fourier_plt.png", dpi=300, bbox_inches="tight")
+plt.show()
 
 
 R_max = np.max(R_fourier_30) * 1.01
@@ -124,11 +126,39 @@ def apply_dead_time(t_photons, tau_d, paralyzable=False):
             t_photons_filt += [x]
         else:
             continue
-    return t_photons_filt
+    return np.array(t_photons_filt)
 
-print(len(t_photons))
-print (len(apply_dead_time(t_photons, deadtime)))
+'''print(len(t_photons))
+print (len(apply_dead_time(t_photons, deadtime)))'''
+
+t_photons_filt = apply_dead_time(t_photons, deadtime)
 
 
+def epoch_folding(t_photons_filt, k, T_obs):
+    phases = get_phase(t_photons_filt)
+    counts, bin_edges = np.histogram(phases, bins=k, range=(0.0, 1.0))
+    bin_centers = 0.5 * (bin_edges[:-1] + bin_edges[1:])
+
+    t_exp_bin = T_obs / k
+    rate_obs = counts / t_exp_bin
+    rate_err = np.sqrt(counts) / t_exp_bin
+    return bin_centers, rate_obs, rate_err
+
+bin_centers, rate_obs, rate_err = epoch_folding(t_photons_filt, k=100, T_obs=T_obs)
+R_theory_phi = R_true_phi / (1.0 + R_true_phi * deadtime)
+
+plt.figure(figsize=(10, 5))
+plt.plot(phi_grid, R_true_phi, label="Идеальный профиль $R_{\\text{true}}(\\phi)$", color="black", linestyle="--")
+plt.plot(phi_grid, R_theory_phi, label="Теория Кнолла $R_{\\text{true}} / (1 + R_{\\text{true}}\\tau_d)$", color="crimson", linewidth=2)
+plt.errorbar(bin_centers, rate_obs, yerr=rate_err, fmt="o", markersize=4, color="navy", alpha=0.8, label="Симуляция + Epoch Folding ($k=100$)")
+
+plt.title(f"Искажение профиля пульсара Краба мертвым временем $\\tau_d = {deadtime*1e6:.0f}$ мкс")
+plt.xlabel("Фаза вращения $\\phi$")
+plt.ylabel("Темп счета, отсч/с")
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.savefig("mk_random_plot.png", dpi=300, bbox_inches="tight")
+plt.show()
         
 
