@@ -116,3 +116,17 @@ t_photons = t_cand[u <= (R_at_cand / R_max)]
 
 #print(len(t_photons))
 
+deadtime = 0.0001
+def apply_dead_time(t_photons, tau_d, paralyzable=False):
+    t_photons_filt = [t_photons[0]]
+    for x in t_photons[1::]:
+        if x - t_photons_filt[-1] >= tau_d:
+            t_photons_filt += [x]
+        else:
+            continue
+    return t_photons_filt
+
+print(len(t_photons))
+print (len(apply_dead_time(t_photons, deadtime)))
+        
+
