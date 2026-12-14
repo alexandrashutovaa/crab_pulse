@@ -44,7 +44,7 @@ R_true_phi = get_rate_true(phi_grid)
 t_grid = np.arange(0, T_obs, dt)
 R_true_t = get_rate_true(get_phase(t_grid))
 
-fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9, 6))
+'''fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9, 6))
 
 ax1.plot(phi_grid, R_true_phi, color='navy')
 ax1.set_title("Эталонный профиль пульсара Краба по фазе")
@@ -60,7 +60,9 @@ ax2.set_ylabel("Темп счета, отсч/с")
 ax2.grid(True, alpha=0.3)
 
 plt.tight_layout()
-plt.show()
+plt.show()'''
+
+
 
 N = len(t_grid)
 C = fft.rfft(R_true_t)
@@ -76,7 +78,7 @@ R_fourier_5 = synthesis_fourier(C, freqs, M=5, n_samples=N)
 R_fourier_30 = synthesis_fourier(C, freqs, M=30, n_samples=N)
 
 
-fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 7))
+'''fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 7))
 
 freq_mask = freqs <= 1000
 ax1.plot(freqs[freq_mask], amp[freq_mask], color='darkblue', linewidth=1.2)
@@ -100,4 +102,17 @@ ax2.legend(loc="upper right")
 ax2.grid(True, alpha=0.3)
 
 plt.tight_layout()
-plt.show()
+plt.show()'''
+
+
+R_max = np.max(R_fourier_30) * 1.01
+N_est = int(1.2 * R_max * T_obs) 
+dt_cand = np.random.exponential(scale=1.0 / R_max, size=N_est)
+t_cand = np.cumsum(dt_cand)
+t_cand = t_cand[t_cand < T_obs]
+R_at_cand = np.interp(t_cand, t_grid, R_fourier_30) #высота R_t в момент прилета кандидата
+u = np.random.uniform(0.0, 1.0, size=len(t_cand))
+t_photons = t_cand[u <= (R_at_cand / R_max)]
+
+#print(len(t_photons))
+
