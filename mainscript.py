@@ -1,5 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
+import scipy.fft as fft
 
 # 1. Астрофизические параметры пульсара в Крабовидной туманности (PSR B0531+21)
 P0 = 0.0334                  # период вращения, с
@@ -56,6 +57,46 @@ ax2.plot(t_grid[mask] * 1000, R_true_t[mask], color='darkgreen')
 ax2.set_title("Идеальный сигнал во времени (первые 100 мс)")
 ax2.set_xlabel("Время, мс")
 ax2.set_ylabel("Темп счета, отсч/с")
+ax2.grid(True, alpha=0.3)
+
+plt.tight_layout()
+plt.show()
+
+N = len(t_grid)
+C = fft.rfft(R_true_t)
+freqs = np.fft.rfftfreq(len(t_grid), d=dt)
+amp = 2 * np.abs(C) / N
+
+def synthesis_fourier(C, freqs, M, n_samples):
+    C_filtered = C.copy()
+    C_filtered[freqs > (M + 0.5)*nu0] = 0.0
+    return np.fft.irfft(C_filtered, n=n_samples)
+
+R_fourier_5 = synthesis_fourier(C, freqs, M=5, n_samples=N)
+R_fourier_30 = synthesis_fourier(C, freqs, M=30, n_samples=N)
+
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 7))
+
+freq_mask = freqs <= 1000
+ax1.plot(freqs[freq_mask], amp[freq_mask], color='darkblue', linewidth=1.2)
+ax1.set_title("Амплитудный спектр идеального сигнала (гармоники частоты $\\nu_0 \\approx 29.94$ Гц)")
+ax1.set_xlabel("Частота, Гц")
+ax1.set_ylabel("Амплитуда гармоники, отсч/с")
+ax1.grid(True, alpha=0.3)
+
+t_mask = t_grid <= 0.05
+ax2.plot(t_grid[t_mask] * 1000, R_true_t[t_mask],
+         label="Исходный профиль $R_{\\text{true}}(t)$", color='black', linewidth=2)
+ax2.plot(t_grid[t_mask] * 1000, R_fourier_5[t_mask],
+         label="Фурье-синтез ($M = 5$ гармоник)", color='crimson', linestyle='--', linewidth=1.5)
+ax2.plot(t_grid[t_mask] * 1000, R_fourier_30[t_mask],
+         label="Фурье-синтез ($M = 30$ гармоник)", color='limegreen', linestyle=':', linewidth=2.2)
+
+ax2.set_title("Сравнение исходного сигнала и Фурье-синтеза (первые 50 мс)")
+ax2.set_xlabel("Время, мс")
+ax2.set_ylabel("Темп счета, отсч/с")
+ax2.legend(loc="upper right")
 ax2.grid(True, alpha=0.3)
 
 plt.tight_layout()
