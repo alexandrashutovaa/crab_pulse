@@ -128,5 +128,7 @@ def apply_dead_time(t_photons, tau_d, paralyzable=False):
 
 print(len(t_photons))
 print (len(apply_dead_time(t_photons, deadtime)))
+
+
         
 
