@@ -145,12 +145,11 @@ def epoch_folding(t_photons_filt, k, T_obs):
     return bin_centers, rate_obs, rate_err
 
 bin_centers, rate_obs, rate_err = epoch_folding(t_photons_filt, k=100, T_obs=T_obs)
-R_theory_phi = R_true_phi / (1.0 + R_true_phi * deadtime)
 
 plt.figure(figsize=(10, 5))
 plt.plot(phi_grid, R_true_phi, label="Идеальный профиль $R_{\\text{true}}(\\phi)$", color="black", linestyle="--")
-plt.plot(phi_grid, R_theory_phi, label="Теория Кнолла $R_{\\text{true}} / (1 + R_{\\text{true}}\\tau_d)$", color="crimson", linewidth=2)
-plt.errorbar(bin_centers, rate_obs, yerr=rate_err, fmt="o", markersize=4, color="navy", alpha=0.8, label="Симуляция + Epoch Folding ($k=100$)")
+#plt.errorbar(bin_centers, rate_obs, yerr=rate_err, fmt="o", markersize=4, color="navy", alpha=0.8, label="Симуляция + Epoch Folding ($k=100$)")
+plt.scatter(bin_centers, rate_obs, s=10, label="Симуляция + Epoch Folding ($k=100$)")
 
 plt.title(f"Искажение профиля пульсара Краба мертвым временем $\\tau_d = {deadtime*1e6:.0f}$ мкс")
 plt.xlabel("Фаза вращения $\\phi$")
